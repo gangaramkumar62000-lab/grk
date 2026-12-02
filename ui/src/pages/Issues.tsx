@@ -40,6 +40,7 @@ import {
   resolveInitialTaskView,
   saveLastTaskView,
   taskView,
+  writeTaskStatusParams,
   type TaskViewKey,
 } from "../lib/task-views";
 import { useTaskArchiveAction } from "../hooks/useTaskArchiveAction";
@@ -246,6 +247,10 @@ function OrganizationIssues({
   }, [writeTaskParams]);
   const participantAgentId = searchParams.get("participantAgentId") ?? undefined;
   const initialWorkspaces = searchParams.getAll("workspace").filter((workspaceId) => workspaceId.length > 0);
+  const urlStatuses = searchParams.getAll("status").filter(Boolean);
+  const handleStatusesChange = useCallback((statuses: string[]) => {
+    writeTaskParams(next => writeTaskStatusParams(next, statuses));
+  }, [writeTaskParams]);
   const workspaceIdFilter = initialWorkspaces.length === 1 ? initialWorkspaces[0] : undefined;
   const handleSearchChange = useCallback((search: string) => {
     const nextUrl = buildIssuesSearchUrl(window.location.href, search);
@@ -398,7 +403,8 @@ function OrganizationIssues({
       issueLinkState={issueLinkState}
       initialAssignees={searchParams.get("assignee") ? [searchParams.get("assignee")!] : undefined}
       initialWorkspaces={initialWorkspaces.length > 0 ? initialWorkspaces : undefined}
-      initialStatuses={initialStatuses}
+      initialStatuses={urlStatuses.length > 0 ? urlStatuses : initialStatuses}
+      onStatusesChange={handleStatusesChange}
       toolbarContext={toolbarContext}
       initialSearch={syncedSearch}
       onSearchChange={handleSearchChange}
