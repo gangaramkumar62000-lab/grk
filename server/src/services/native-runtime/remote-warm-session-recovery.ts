@@ -287,11 +287,12 @@ export async function inspectRemoteWarmSessionRecovery(input: {
         eq(nativeRunFinalizations.runId, identity.runId), eq(nativeRunFinalizations.companyId, binding.companyId),
         eq(nativeRunFinalizations.issueId, binding.issueId),
       ));
+      // The task's status is not checked. Run dispatch decides which tasks a run may
+      // start on, and refusing here would not stop the run, only lose its session.
       if (!current || current.run.status !== "running" || current.run.resultJson?.nativeCancellation ||
           current.company.status !== "active" || current.agent.lifecycleState !== "ready" ||
           ["paused", "terminated", "pending_approval"].includes(current.agent.status) ||
-          current.issue.executionRunId !== binding.runId || current.issue.assigneeAgentId !== binding.agentId ||
-          current.issue.status !== "in_progress") return refuseCurrentRun("current_run_not_admitted");
+          current.issue.executionRunId !== binding.runId || current.issue.assigneeAgentId !== binding.agentId) return refuseCurrentRun("current_run_not_admitted");
       if (current.owner.leaseOwner !== leaseOwner || !current.owner.leaseExpiresAt ||
           current.owner.leaseExpiresAt <= new Date() || current.owner.resultId ||
           current.owner.controllerBootId !== controller.bootId || current.owner.controllerPid !== controller.pid) {
